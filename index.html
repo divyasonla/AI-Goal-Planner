@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+    <title>Ai-Goal-Planner</title>
+</head>
+<body>
+    <div>
+        <header>
+            <h1>Ai-Goal-Planner</h1>
+            <input type="text" placeholder="enter you api key">
+        </header>
+        <main>
+            <div style="margin-bottom: 1rem;">
+                <input id="api-key-input" type="password" placeholder="Enter your AI API key" style="width: 60%; padding: 0.6rem 1rem; border-radius: 8px; border: 1px solid #b3d1fa; font-size: 1rem; margin-right: 0.5rem;">
+                <button onclick="saveApiKey()" style="padding: 0.6rem 1.2rem;">Save Key</button>
+            </div>
+            <input id="ipt" type="text" placeholder="enter your goal">
+            <button onclick="goalSubmit()">submit</button>
+            <div>
+                <ul id="ul"></ul>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        let ul = document.getElementById("ul");
+
+        // API Key logic
+        function saveApiKey() {
+            const key = document.getElementById('api-key-input').value.trim();
+            if (key) {
+                localStorage.setItem('ai_api_key', key);
+                alert('API key saved!');
+            }
+        }
+
+        // On load, show key if present (mask for security)
+        window.onload = function() {
+            const savedKey = localStorage.getItem('ai_api_key');
+            if (savedKey) {
+                document.getElementById('api-key-input').value = savedKey;
+            }
+        }
+
+       let goals = JSON.parse(localStorage.getItem("goals")) || [];
+       showGoals()
+        function goalSubmit(){
+            let goal = document.getElementById("ipt").value;
+            if (!goal.trim()) return;
+            // Auto-categorize
+            let category = categorizeGoal(goal);
+            goals.push({
+                text: goal,
+                suggestion: "",
+                category: category
+            });
+            localStorage.setItem("goals", JSON.stringify(goals));
+            showGoals();
+            document.getElementById("ipt").value = '';
+        }
+        
+        
+
+        function showGoals() {
+            ul.innerHTML = "";
+            goals.forEach((item, index) => {
+                let li = document.createElement("li");
+                li.className = "goal-card";
+
+                // Card header: category badge and goal text
+                let cardHeader = document.createElement("div");
+                cardHeader.className = "card-header";
+                if (item.category) {
+                    let badge = document.createElement("span");
+                    badge.className = "category-badge";
+                    badge.innerText = `${item.category.emoji} ${item.category.name}`;
+                    cardHeader.appendChild(badge);
+                }
+                let goalText = document.createElement("div");
+                goalText.className = "goal-text";
+                goalText.innerText = item.text;
+                cardHeader.appendChild(goalText);
+                li.appendChild(cardHeader);
+
+                // Card actions
+                let cardActions = document.createElement("div");
+                cardActions.className = "card-actions";
+                let btn = document.createElement("button");
+                btn.innerText = "Generate";
+                btn.addEventListener("click", () => {
+                    api(item.text, index);
+                });
+                cardActions.appendChild(btn);
+
+                let smartBtn = document.createElement("button");
+                smartBtn.innerText = "Smart Suggestions";
+                smartBtn.addEventListener("click", () => {
+                    smart(item.text, index, li);
+                });
+                cardActions.appendChild(smartBtn);
+                li.appendChild(cardActions);
+
+                // Suggestions
+                let suggestionDiv = document.createElement("div");
+                suggestionDiv.className = "suggestion-div";
+                if (item.suggestion) {
+                    suggestionDiv.innerText = item.suggestion;
+                }
+                li.appendChild(suggestionDiv);
+
+                ul.appendChild(li);
+            });
+        }
+                // Auto-categorize goal based on keywords
+                function categorizeGoal(goal) {
+                    goal = goal.toLowerCase();
+                    // Learning
+                    const learningKeywords = ["learn", "study", "course", "read", "exam", "school", "college", "degree", "class", "subject", "book", "education"];
+                    // Career
+                    const careerKeywords = ["job", "career", "work", "promotion", "interview", "resume", "office", "business", "startup", "company", "project", "networking"];
+                    // Self Improvement
+                    const selfKeywords = ["habit", "meditate", "mindset", "confidence", "focus", "discipline", "routine", "journal", "self", "motivation", "growth", "skill"];
+                    // Health
+                    const healthKeywords = ["health", "exercise", "run", "walk", "gym", "diet", "weight", "yoga", "meditation", "sleep", "fitness", "workout", "jog", "swim"];
+
+                    for (let word of learningKeywords) {
+                        if (goal.includes(word)) return {name: "Learning", emoji: "📚"};
+                    }
+                    for (let word of careerKeywords) {
+                        if (goal.includes(word)) return {name: "Career", emoji: "💼"};
+                    }
+                    for (let word of selfKeywords) {
+                        if (goal.includes(word)) return {name: "Self Improvement", emoji: "🧠"};
+                    }
+                    for (let word of healthKeywords) {
+                        if (goal.includes(word)) return {name: "Health", emoji: "🏃"};
+                    }
+                    return {name: "Other", emoji: "🎯"};
+                }
+        function api(goal, index){
+            let prompt = `Correct the grammatical mistakes in this sentence and return only the corrected sentence without explanation: "${goal}"`;
+            let url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent"
+            const apiKey = localStorage.getItem('ai_api_key') || '';
+            fetch(url,{
+                method :"POST",
+                headers:{
+                    "Content-Type":"application/json",
+                    'X-goog-api-key': apiKey
+                },
+                body:JSON.stringify({
+                    contents:[
+                        {
+                            parts:[
+                                {
+                                    text : prompt
+                                }
+                            ]
+                        }
+                    ]
+                })
+            })
+            .then(res => res.json())
+            .then((data) => {
+                let result = data.candidates[0].content.parts[0].text
+                goals[index].text = result;
+                localStorage.setItem(
+                    "goals",
+                    JSON.stringify(goals)
+                );
+                showGoals();
+            })
+            .catch((err) => {console.log(err)})
+        }
+        
+
+    // Smart suggestions for planning and execution
+    function smart(goal, index, liElem){
+        let prompt = `Create a concise execution plan for this goal in maximum 5 short bullet points without extra explanation: "${goal}"`;
+        let url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent";
+        let suggestionDiv = liElem.querySelector('.suggestion-div');
+        suggestionDiv.innerText = "Loading suggestions...";
+        const apiKey = localStorage.getItem('ai_api_key') || '';
+        fetch(url,{
+            method :"POST",
+            headers:{
+                "Content-Type":"application/json",
+                'X-goog-api-key': apiKey
+            },
+            body:JSON.stringify({
+                contents:[
+                    {
+                        parts:[
+                            {
+                                text : prompt
+                            }
+                        ]
+                    }
+                ]
+            })
+        })
+        .then(res => res.json())
+        .then((data) => {
+            let result = data.candidates && data.candidates[0] && data.candidates[0].content.parts[0].text;
+            suggestionDiv.innerText = result || "No suggestions found.";
+            // Save suggestion to goals and localStorage
+            goals[index].suggestion = result || "No suggestions found.";
+            localStorage.setItem("goals", JSON.stringify(goals));
+        })
+        .catch((err) => {
+            suggestionDiv.innerText = "Error fetching suggestions.";
+            console.log(err);
+        });
+    }
+       
+
+//         curl "https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent" \
+//   -H 'Content-Type: application/json' \
+//   -H 'X-goog-api-key: AIzaSyDUiU0KjdBWLsXwL7wo7Tef6RspcVOxndE' \
+//   -X POST \
+//   -d '{
+//     "contents": [
+//       {
+//         "parts": [
+//           {
+//             "text": "Explain how AI works in a few words"
+//           }
+//         ]
+//       }
+//     ]
+//   }'
+    </script>
+</body>
+</html>

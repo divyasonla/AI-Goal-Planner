@@ -1,0 +1,203 @@
+.edit-input {
+	font-size: 1rem;
+	padding: 0.4rem 0.7rem;
+	border-radius: 6px;
+	border: 1px solid #000000;
+	outline: none;
+	margin-right: 0.5rem;
+	width: 60%;
+}
+.save-btn {
+	background: #4caf50;
+	color: #fff;
+	border: none;
+	border-radius: 6px;
+	padding: 0.4rem 1rem;
+	margin-right: 0.2rem;
+	cursor: pointer;
+	transition: background 0.2s;
+}
+.save-btn:hover {
+	background: #388e3c;
+}
+.cancel-btn {
+	background: #bdbdbd;
+	color: #fff;
+	border: none;
+	border-radius: 6px;
+	padding: 0.4rem 1rem;
+	margin-right: 0.2rem;
+	cursor: pointer;
+	transition: background 0.2s;
+}
+.cancel-btn:hover {
+	background: #757575;
+}
+/* Card style for each goal */
+.goal-card {
+	background: #fff7f0;
+	border-radius: 16px;
+	margin-bottom: 1.7rem;
+	padding: 1.2rem 1.3rem 1.2rem 1.3rem;
+	box-shadow: 0 4px 16px rgba(255,126,95,0.13);
+	display: flex;
+	flex-direction: column;
+	position: relative;
+	font-size: 1.08rem;
+	border: 1.5px solid #ffe0c7;
+	transition: box-shadow 0.2s, border 0.2s;
+}
+.goal-card:hover {
+	box-shadow: 0 8px 32px rgba(255,126,95,0.18);
+	border: 1.5px solid #547381;
+}
+
+.card-header {
+	display: flex;
+	align-items: center;
+	margin-bottom: 0.7rem;
+	gap: 0.7rem;
+}
+.category-badge {
+	display: inline-block;
+	font-weight: 600;
+	font-size: 1.02rem;
+	border-radius: 8px;
+	padding: 0.18rem 0.8rem 0.18rem 0.6rem;
+	background: #ffe0c7;
+	color: #ff7e5f;
+	letter-spacing: 1px;
+	box-shadow: 0 1px 4px rgba(255,126,95,0.07);
+}
+.goal-text {
+	flex: 1;
+	font-size: 1.13rem;
+	color: #a85d2a;
+	font-weight: 500;
+	word-break: break-word;
+}
+.card-actions {
+	margin-top: 0.5rem;
+	margin-bottom: 0.5rem;
+	display: flex;
+	gap: 0.5rem;
+}
+body {
+	background: linear-gradient(120deg, #080806 0%, #fbd8cf 100%);
+	font-family: 'Segoe UI', Arial, sans-serif;
+	margin: 0;
+	padding: 0;
+	min-height: 100vh;
+}
+
+header {
+	background: #fff3e6;
+	padding: 2rem 0 1rem 0;
+	text-align: center;
+	box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+}
+
+h1 {
+	color: #ff7e5f;
+	margin: 0;
+	font-size: 2.5rem;
+	letter-spacing: 2px;
+}
+
+main {
+	max-width: 500px;
+	margin: 2rem auto;
+	background: #fff;
+	border-radius: 18px;
+	box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+	padding: 2rem 2rem 2.5rem 2rem;
+}
+
+#ipt {
+	width: 70%;
+	padding: 0.7rem 1rem;
+	border: 1px solid #ffd6b3;
+	border-radius: 8px;
+	font-size: 1rem;
+	margin-right: 0.5rem;
+	outline: none;
+	transition: border 0.2s;
+}
+#ipt:focus {
+	border: 1.5px solid #ff7e5f;
+}
+
+button {
+	background: linear-gradient(90deg, #ff7e5f 0%, #feb47b 100%);
+	color: #fff;
+	border: none;
+	border-radius: 8px;
+	padding: 0.6rem 1.2rem;
+	font-size: 1rem;
+	margin: 0.2rem 0.2rem 0.2rem 0;
+	cursor: pointer;
+	transition: background 0.2s, transform 0.2s;
+	box-shadow: 0 2px 8px rgba(255,126,95,0.08);
+}
+button:hover {
+	background: linear-gradient(90deg, #381b06 0%, #3e1910 100%);
+	transform: translateY(-2px) scale(1.04);
+}
+
+ul {
+	list-style: none;
+	padding: 0;
+	margin: 1.5rem 0 0 0;
+}
+
+li {
+	background: #fff7f0;
+	border-radius: 10px;
+	margin-bottom: 1.2rem;
+	padding: 1.1rem 1.2rem 1.1rem 1.2rem;
+	box-shadow: 0 2px 8px rgba(255,126,95,0.07);
+	display: flex;
+	flex-direction: column;
+	position: relative;
+	font-size: 1.08rem;
+}
+
+li span {
+	display: inline-block;
+	font-weight: 600;
+	margin-bottom: 0.3rem;
+	font-size: 1.05rem;
+	border-radius: 6px;
+	padding: 0.1rem 0.6rem 0.1rem 0.4rem;
+	background: #ffe0c7;
+	color: #ff7e5f;
+	letter-spacing: 1px;
+}
+
+.suggestion-div {
+	margin-top: 0.7rem;
+	background: #fff3e6;
+	border-left: 4px solid #ffb88c;
+	border-radius: 0 8px 8px 0;
+	padding: 0.7rem 1rem;
+	color: #a85d2a;
+	font-size: 0.98rem;
+	white-space: pre-line;
+}
+
+@media (max-width: 600px) {
+	main {
+		padding: 1rem 0.5rem 1.5rem 0.5rem;
+	}
+	#ipt {
+		width: 100%;
+		margin-bottom: 0.7rem;
+	}
+	button {
+		width: 100%;
+		margin-bottom: 0.5rem;
+	}
+	li {
+		padding: 0.8rem 0.7rem 0.8rem 0.7rem;
+	}
+}
